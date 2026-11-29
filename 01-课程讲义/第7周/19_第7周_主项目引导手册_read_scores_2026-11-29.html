@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>主项目引导手册 · read_scores.py —— 2026-11-29</title>
+<style>
+  body{font-family:"Microsoft YaHei",sans-serif;max-width:880px;margin:0 auto;padding:24px;line-height:1.85;color:#222;background:#fdfdfb}
+  h1{border-bottom:3px solid #dd6b20;padding-bottom:8px;color:#1a365d}
+  h2{color:#2b6cb0;margin-top:30px;border-left:5px solid #2b6cb0;padding-left:10px}
+  h3{color:#2c7a7b;margin-top:18px}
+  table{border-collapse:collapse;width:100%;margin:14px 0}
+  th,td{border:1px solid #cbd5e0;padding:8px 12px;text-align:left;vertical-align:top}
+  th{background:#ebf4ff}
+  code{background:#eef2f7;padding:1px 5px;border-radius:3px;font-family:Consolas,monospace}
+  pre{background:#1a202c;color:#e2e8f0;padding:14px;border-radius:8px;overflow-x:auto;line-height:1.6}
+  pre code{background:none;color:inherit;padding:0}
+  .warn{background:#fff5f5;border-left:5px solid #c53030;padding:10px 14px;margin:12px 0}
+  .ok{background:#f0fff4;border-left:5px solid #38a169;padding:10px 14px;margin:12px 0}
+  .note{background:#ebf8ff;border-left:5px solid #3182ce;padding:10px 14px;margin:12px 0}
+  .hint{background:#fffaf0;border-left:5px solid #dd6b20;padding:10px 14px;margin:12px 0}
+  footer{margin-top:40px;color:#718096;font-size:13px;border-top:1px solid #e2e8f0;padding-top:10px}
+</style>
+</head>
+<body>
+
+<h1>主项目引导手册 · read_scores.py（第 7 周 · 文件读写收官）</h1>
+<p><b>交付物</b>：一个完整的 <code>read_scores.py</code>——程序<b>自己写</b>成绩文件 → <b>读回</b>统计每人平均分 → <b>打擂台</b>找出全班平均分最高的同学。<br>
+<b>本手册只引导不给答案</b>：每个阶段有目标、提示卡、检查点。卡住先看提示卡，再问我。<br>
+<b>验收标准</b>：跑通后你要能<b>逐行讲清每行在干嘛</b>（读到程序 = AI 时代的核心能力）。</p>
+
+<h2>阶段 0 · 起手前 5 分钟（不写代码，先想）</h2>
+<table>
+<tr><th>起手三问</th><th>你的答案（先自己想，再对照提示）</th></tr>
+<tr><td>① 结果存哪？</td><td>每人平均分要打印 → 现算还是先存？（提示：还要拿去打擂台比较 → <b>先存变量</b>）；全班最高 → <code>best_name</code> / <code>best_avg</code> 两个变量</td></tr>
+<tr><td>② 循环谁？</td><td><code>for line in f</code> —— 逐行读文件</td></tr>
+<tr><td>③ 每轮干啥？</td><td>拆行 → 转 int → 算平均分 → 打印 → 打擂台比较</td></tr>
+</table>
+<div class="note"><b>宏观结构预告</b>（程序三区，11-29 晚刚讲过）：区一造机器（<code>def average</code>，可选再造 <code>def parse_line</code>）→ 区二写文件 → 区三读文件主程序。先在纸上画出这三区，再动手。</div>
+
+<h2>阶段 1 · 写文件（约 10 分钟）</h2>
+<h3>目标</h3>
+<p>运行程序后，硬盘上出现 <code>scores.txt</code>，内容三行：</p>
+<pre><code>张伟,88,92,76
+李娜,92,95,88
+王强,76,84,90</code></pre>
+<h3>提示卡</h3>
+<p>第 1—7 行的内容你已经写对了（11-29 练习 B 原样复用）：<code>with open("scores.txt", "w", encoding="utf-8") as f</code> + 三行 <code>f.write(...)</code>。直接搬你自己的代码，这不是抄——<b>复用自己的成品是工程基本功</b>。</p>
+<h3>✅ 检查点 1</h3>
+<p>跑完程序后，单独跑一行 <code>print(open("scores.txt", encoding="utf-8").read())</code> 临时验证三行内容在不在。<b>验证完删掉这行</b>。</p>
+<div class="warn"><b>坑</b>：每行末尾必须 <code>\n</code>，不然三行粘成一行，后面拆不开。</div>
+
+<h2>阶段 2 · 读回统计（约 15 分钟）</h2>
+<h3>目标</h3>
+<p>重新开 <code>"r"</code> 门，逐行读 → 拆 → 转 int → 打印每人平均分：</p>
+<pre><code>张伟 平均分：85.33
+李娜 平均分：91.67
+王强 平均分：83.33</code></pre>
+<h3>提示卡（三选一，按你熟练度）</h3>
+<table>
+<tr><th>方案</th><th>结构</th><th>适合</th></tr>
+<tr><td>A</td><td>拆行逻辑直接写在主循环里（你 11-29 练习 B 的做法）</td><td>想稳，先跑通</td></tr>
+<tr><td>B</td><td><code>def parse_line(line)</code> 造壳 + 主循环里 <code>name, scores = parse_line(line)</code></td><td><b>想练新方法</b>（你自己说要练的）</td></tr>
+<tr><td>C</td><td>先 A 跑通，再重构成 B</td><td>最稳 + 练手，推荐</td></tr>
+</table>
+<h3>✅ 检查点 2</h3>
+<p>三行平均分全对。自查三处：①第二扇门模式是不是 <code>"r"</code>；②<code>strip()</code> 在 <code>split()</code> <b>之前</b>；③<code>print</code> 在循环<b>内</b>。</p>
+
+<h2>阶段 3 · 打擂台（约 15 分钟，本项目的灵魂）</h2>
+<h3>目标</h3>
+<p>统计完后追加一行输出：</p>
+<pre><code>全班平均分最高：李娜，91.67</code></pre>
+<h3>引导三问（答完再写）</h3>
+<table>
+<tr><th>问</th><th>提示</th></tr>
+<tr><td><code>best_name, best_avg = "", 0</code> 这行住哪？为什么？</td><td>归零只做 <b>1 次</b> 还是 N 次？（11-15 find_max 76 的反例还没忘吧）</td></tr>
+<tr><td>比较发生在哪一轮？</td><td>每人算完平均分才能比 → 比较住<b>循环内</b>，紧跟 <code>avg = average(scores)</code> 之后</td></tr>
+<tr><td><code>print</code> 最高分那行住哪？</td><td>宣布结果只做 1 次 → 循环<b>外</b>。放循环内会怎样？（每次都宣布一次）</td></tr>
+</table>
+<div class="hint"><b>打擂台三步定式</b>（第 5 周学的，全套复用）：立擂主（外）→ 逐个挑战 <code>if avg &gt; best_avg: best_name, best_avg = name, avg</code>（内）→ 宣布结果（外）。</div>
+<h3>✅ 检查点 3</h3>
+<p>输出李娜 91.67。<b>故意把 best 初始化挪进循环跑一次</b>，看输出变成什么——亲手复现一次"最后上台的赢"，再挪回来。这一步 1 分钟，记忆焊死十年。</p>
+
+<h2>阶段 4 · 选做 · 写回 report.txt（约 10 分钟）</h2>
+<p>把每人平均分 + 全班最高用 <code>"w"</code> 模式写进 <code>report.txt</code>。注意：①<code>write()</code> 只吃字符串，数字要 <code>str()</code>；②行尾自己补 <code>\n</code>；③这是第三扇门，模式别开错。写完用检查点 1 的方法读回验证。</p>
+
+<h2>阶段 5 · 验收：逐行讲解（交作业时做）</h2>
+<p>跑通后，把程序<b>按行</b>讲给我听，重点讲这几行的"为什么"：</p>
+<table>
+<tr><th>行</th><th>我要听到的答案</th></tr>
+<tr><td><code>best_name, best_avg = "", 0</code> 的位置</td><td>1 次 vs N 次口诀</td></tr>
+<tr><td><code>line.strip().split(",")</code> 的顺序</td><td>\n 粘在行尾，先掐再切，反了 int 会炸 ValueError</td></tr>
+<tr><td><code>int(x)</code> 为什么不能写成 <code>int(parts)</code></td><td>int 一次只吃一个字符串；名字那格不是数字</td></tr>
+<tr><td><code>avg = average(scores)</code> 为什么先存</td><td>打印 + 打擂台两处要用 → 算一次存起来（11-29 晚的决策口诀）</td></tr>
+<tr><td>三扇门的模式分别是什么</td><td>w → r →（选做）w</td></tr>
+</table>
+
+<div class="ok"><b>交作业方式</b>：代码文件 + 运行输出截图 + "阶段 3 故意挪错又改对"的那次实验输出。周二 12-01 开场验收。</div>
+<div class="note"><b>进度备注</b>：主项目占了第 7 周实战的大头，完成后文件读写即收官；「多函数版改写」继续穿插。卡住超过 10 分钟就问，别硬磕——问出来的坑记得最深。</div>
+
+<footer>主项目引导手册 · read_scores.py · 2026-11-29 · 第 7 周 · 只引导不给答案，卡住随时问</footer>
+</body>
+</html>
